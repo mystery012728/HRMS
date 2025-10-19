@@ -45,11 +45,11 @@ class HomeScreenCompact extends StatelessWidget {
                 },
                 icon: const Icon(Icons.fingerprint),
                 label: const Text(
-                  'Check In',
+                  'Mark Attendance',
                   style: TextStyle(fontSize: 18),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF10B981),
+                  backgroundColor: AppColor.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -57,61 +57,7 @@ class HomeScreenCompact extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            // Recent Activity
-            Text(
-              'Recent Activity',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            Expanded(
-              child: ListView(
-                children: [
-                  _buildActivityItem(
-                    'Check-in',
-                    '09:00 AM',
-                    Icons.login,
-                    Colors.green,
-                  ),
-                  _buildActivityItem(
-                    'Break Start',
-                    '12:30 PM',
-                    Icons.coffee,
-                    Colors.orange,
-                  ),
-                  _buildActivityItem(
-                    'Break End',
-                    '01:15 PM',
-                    Icons.work,
-                    Colors.blue,
-                  ),
-                ],
-              ),
-            ),
           ],
-        ),
-      ),
-    );
-  }
-  Widget _buildActivityItem(String title, String time, IconData icon, Color color) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: color.withOpacity(0.1),
-          child: Icon(icon, color: color),
-        ),
-        title: Text(title),
-        trailing: Text(
-          time,
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontWeight: FontWeight.w500,
-          ),
         ),
       ),
     );

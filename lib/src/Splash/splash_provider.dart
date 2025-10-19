@@ -1,20 +1,27 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
+  import 'dart:async';
+  import 'package:shared_preferences/shared_preferences.dart';
+  import 'package:hrms/core/routes.dart';
 
-class SplashProvider extends ChangeNotifier {
-  bool _isInitialized = false;
-  double _loadingProgress = 0.0;
-  String _loadingMessage = 'Initializing...';
+  class SplashProvider extends ChangeNotifier {
+    bool _isInitialized = false;
+    double _loadingProgress = 0.0;
+    String _loadingMessage = 'Initializing...';
+    bool _isLoggedIn = false;
 
-  bool get isInitialized => _isInitialized;
-  double get loadingProgress => _loadingProgress;
-  String get loadingMessage => _loadingMessage;
+    bool get isInitialized => _isInitialized;
+    double get loadingProgress => _loadingProgress;
+    String get loadingMessage => _loadingMessage;
+    bool get isLoggedIn => _isLoggedIn;
 
   // Simulated initialization tasks
   Future<void> initializeApp(BuildContext context) async {
     try {
       // Step 1: Check authentication
       await _updateProgress(0.2, 'Checking authentication...');
+      final prefs = await SharedPreferences.getInstance();
+      final id = prefs.getString('loggedInStaffId');
+      _isLoggedIn = id != null && id.isNotEmpty;
       await _checkAuthentication();
 
       // Step 2: Load app configuration
@@ -52,9 +59,10 @@ class SplashProvider extends ChangeNotifier {
   }
 
   Future<void> _checkAuthentication() async {
-    // TODO: Implement actual authentication check
-    // Check if user is logged in using SharedPreferences or secure storage
-    await Future.delayed(const Duration(milliseconds: 500));
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getString('loggedInStaffId');
+    _isLoggedIn = id != null && id.isNotEmpty;
+    await Future.delayed(const Duration(milliseconds: 200));
   }
 
   Future<void> _loadConfiguration() async {
@@ -78,15 +86,11 @@ class SplashProvider extends ChangeNotifier {
   }
 
   void _navigateToNextScreen(BuildContext context) {
-    // TODO: Replace with your actual navigation logic
-    Navigator.of(context).pushReplacementNamed('/bottomNavBar');
-
-    // Example with conditional navigation:
-    // if (isUserLoggedIn) {
-    //   Navigator.of(context).pushReplacementNamed('/home');
-    // } else {
-    //   Navigator.of(context).pushReplacementNamed('/login');
-    // }
+    if (_isLoggedIn) {
+      Navigator.of(context).pushReplacementNamed(Routes.bottomNavBar);
+    } else {
+      Navigator.of(context).pushReplacementNamed(Routes.login);
+    }
   }
 
   void _handleInitializationError(BuildContext context, dynamic error) {

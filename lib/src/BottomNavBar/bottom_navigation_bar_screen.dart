@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hrms/constant/app_colors.dart';
-import 'package:hrms/src/Home/home_screen.dart';
-import 'package:hrms/src/Profile/profile_screen.dart';
 import 'package:provider/provider.dart';
 import 'bottom_navigation_bar_provider.dart';
 
@@ -10,14 +8,7 @@ class BottomNavScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => BottomNavProvider()
-        ..setPages([
-          const HomeScreenCompact(),
-          const ProfileScreen(),
-        ]),
-      child: const BottomNavScreenContent(),
-    );
+    return const BottomNavScreenContent();
   }
 }
 
@@ -28,21 +19,58 @@ class BottomNavScreenContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<BottomNavProvider>(context);
 
+    // Show loading indicator while fetching user role
+    if (provider.isLoading) {
+      return const Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    // Show error if no pages available
+    if (provider.pages.isEmpty) {
+      return const Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Text('No navigation items available'),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Main content
-          IndexedStack(
-            index: provider.currentIndex,
-            children: provider.pages,
+          // Main content with fade transition
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 400),
+            switchInCurve: Curves.easeInOut,
+            switchOutCurve: Curves.easeInOut,
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.05, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              );
+            },
+            child: IndexedStack(
+              key: ValueKey(provider.currentIndex),
+              index: provider.currentIndex,
+              children: provider.pages,
+            ),
           ),
-
           // Floating bottom navigation bar
           Positioned(
-            left: 50,
-            right: 50,
-            bottom: 40,
+            left: 15,
+            right: 15,
+            bottom: 55,
             child: _FloatingBottomNavBar(provider: provider),
           ),
         ],
@@ -62,17 +90,23 @@ class _FloatingBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: AppColor.white,
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-            spreadRadius: 2,
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 30,
+            offset: const Offset(0, 10),
+            spreadRadius: 0,
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+            spreadRadius: 0,
           ),
         ],
       ),
@@ -104,41 +138,72 @@ class _FloatingBottomNavBar extends StatelessWidget {
         onTap: () => provider.updateIndex(index),
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeInOutCubic,
+          padding: EdgeInsets.symmetric(
+            horizontal: isSelected ? 16 : 12,
+            vertical: 12,
+          ),
           margin: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF9FE870) : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
+            color: isSelected ? AppColor.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: isSelected
+                ? [
+              BoxShadow(
+                color: const Color(0xFF9FE870).withOpacity(0.4),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ]
+                : [],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedScale(
-                scale: isSelected ? 1.1 : 1.0,
-                duration: const Duration(milliseconds: 300),
-                child: Icon(
-                  navItem.icon,
-                  color: isSelected ? Colors.black : Colors.grey,
-                  size: 24,
-                ),
-              ),
-              if (isSelected) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    navItem.label,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
+              TweenAnimationBuilder<double>(
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeInOutCubic,
+                tween: Tween<double>(begin: 1.0, end: isSelected ? 1.15 : 1.0),
+                builder: (context, scale, child) {
+                  return Transform.scale(
+                    scale: scale,
+                    child: Icon(
+                      navItem.icon,
+                      color: isSelected ? Colors.white : Colors.grey[600],
+                      size: 24,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+                  );
+                },
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeInOutCubic,
+                child: isSelected
+                    ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(width: 8),
+                    AnimatedOpacity(
+                      opacity: isSelected ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                      child: Text(
+                        navItem.label,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          letterSpacing: 0.2,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                )
+                    : const SizedBox.shrink(),
+              ),
             ],
           ),
         ),

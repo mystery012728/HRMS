@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "327425123783",
+    "project_id": "hrms-bae47",
+    "storage_bucket": "hrms-bae47.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:327425123783:android:aa06d52e275039339e65e2",
+        "android_client_info": {
+          "package_name": "com.example.hrms"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCC0_IHroxwvli2F17bi0dYPcJp85d4VEw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
